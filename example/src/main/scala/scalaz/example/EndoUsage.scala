@@ -59,7 +59,7 @@ object EndoUsage extends App {
   val plus1: Endo[Int] = Endo(_ + 1)
   val toUpper: Endo[String] = Endo(_.toUpperCase)
 
-  val foo = (ints zip strings) map Zip[Endo].zip(plus1, toUpper).run
+  val foo = ints.zip(strings).map(Zip[Endo].zip(plus1, toUpper).run)
   assert(foo == IList((2,"A"),(3,"B"),(4,"C")))
 }
 
