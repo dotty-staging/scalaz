@@ -125,7 +125,7 @@ sealed abstract class IterateeT[E, F[_], A] {
       , done = (a, _) => M0.point(a)
     )
 
-    outer(this) flatMap check
+    outer(this).flatMap(check)
   }
 
   /**
@@ -166,7 +166,7 @@ sealed abstract class IterateeT[E, F[_], A] {
             }
         }
       , empty = cont(loop(x, y))
-      , eof = (x &= enumEofT[E, F]) flatMap (a => (y &= enumEofT[E, F]) map (b => (a, b)))
+      , eof = (x &= enumEofT[E, F]).flatMap(a => (y &= enumEofT[E, F]).map(b => (a, b)))
     )
     cont(loop(this, other))
   }
@@ -324,7 +324,7 @@ trait IterateeTFunctions {
 
   def foldM[E, F[_], A](init: A)(f: (A, E) => F[A])(implicit m: Monad[F]): IterateeT[E, F, A] = {
     def step(acc: A): Input[E] => IterateeT[E, F, A] = s =>
-      s(el = e => IterateeT.IterateeTMonadTrans[E].liftM(f(acc, e)) flatMap (a => cont(step(a))),
+      s(el = e => IterateeT.IterateeTMonadTrans[E].liftM(f(acc, e)).flatMap(a => cont(step(a))),
         empty = cont(step(acc)),
         eof = done(acc, eofInput[E]))
     cont(step(init))
@@ -352,8 +352,8 @@ private trait IterateeTMonad[E, F[_]] extends Monad[IterateeT[E, F, *]] {
   implicit def F: Monad[F]
 
   def point[A](a: => A) = StepT.sdone(a, emptyInput).pointI
-  override def map[A, B](fa: IterateeT[E, F, A])(f: A => B): IterateeT[E, F, B] = fa map f
-  def bind[A, B](fa: IterateeT[E, F, A])(f: A => IterateeT[E, F, B]): IterateeT[E, F, B] = fa flatMap f
+  override def map[A, B](fa: IterateeT[E, F, A])(f: A => B): IterateeT[E, F, B] = fa.map(f)
+  def bind[A, B](fa: IterateeT[E, F, A])(f: A => IterateeT[E, F, B]): IterateeT[E, F, B] = fa.flatMap(f)
 }
 
 private trait IterateeTHoist[E] extends Hoist[({type l[β[_], α] = IterateeT[E, β, α]})#l] {
@@ -362,7 +362,7 @@ private trait IterateeTHoist[E] extends Hoist[({type l[β[_], α] = IterateeT[E,
   }
 
   override def hoist[F[_]: Monad, G[_]](f: F ~> G) = new (IterateeTF[F]#λ ~> IterateeTF[G]#λ) {
-    def apply[A](fa: IterateeT[E, F, A]): IterateeT[E, G, A] = fa mapI f
+    def apply[A](fa: IterateeT[E, F, A]): IterateeT[E, G, A] = fa.mapI(f)
   }
 
   def liftM[G[_] : Monad, A](ga: G[A]): IterateeT[E, G, A] =
