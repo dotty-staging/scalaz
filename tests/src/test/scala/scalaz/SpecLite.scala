@@ -5,7 +5,12 @@ import reflect.ClassTag
 import org.scalacheck._
 
 abstract class SpecLite extends Properties("") with SpecLiteFunctions1 {
-  override val name = this.getClass.getName.stripSuffix("$")
+  // `name` is a val parameter of `Properties`, which cannot be overridden in Scala 3.
+  // Properties are registered as ".<propName>"; prefix them with the class name here.
+  private val className = this.getClass.getName.stripSuffix("$")
+
+  override def properties: collection.Seq[(String, Prop)] =
+    super.properties.map { case (propName, prop) => (className + propName, prop) }
 
   def checkAll(name: String, props: Properties): Unit = {
     for ((name2, prop) <- props.properties) yield {
