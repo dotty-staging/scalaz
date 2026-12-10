@@ -121,7 +121,7 @@ trait StreamInstances {
           case Stream.Empty => Maybe.empty
         }(Reducer.ReverseListReducer[B])
 
-      val rev: F[List[B]] = revOpt getOrElse F.point(Nil)
+      val rev: F[List[B]] = revOpt.getOrElse(F.point(Nil))
 
       F.map(rev)((rev) => rev.foldLeft(Stream[B]())((r, c) => c +: r))
     }
