@@ -114,7 +114,7 @@ object IStream {
         a.foldRightByName(b)(Lazy.cons)
       def empty[A]: IStream[A] = IStream.empty[A]
 
-      def isEmpty[A](fa: IStream[A]): Boolean = fa.isInstanceOf[Nil[_]]
+      def isEmpty[A](fa: IStream[A]): Boolean = fa.isInstanceOf[Nil[?]]
 
       override def foldMap[A, B](fa: IStream[A])(f: A => B)(implicit F: Monoid[B]): B =
         foldRight(fa, F.zero)((a, b) => F.append(f(a), b))
