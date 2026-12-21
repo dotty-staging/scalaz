@@ -135,7 +135,7 @@ object ImmutableArray extends ImmutableArrayInstances {
   sealed abstract class ImmutableArray1[+A](array: Array[A]) extends ImmutableArray[A] {
     private[this] val arr = array.clone
 
-    def componentType: Class[_] = arr.getClass().getComponentType
+    def componentType: Class[?] = arr.getClass().getComponentType
 
     def apply(idx: Int) = arr(idx)
 
